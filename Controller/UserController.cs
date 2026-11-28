@@ -69,5 +69,20 @@ namespace obrazo.Controller
             Context.SaveChanges();
             return StatusCode(200, new { message = "Senha alterada com sucesso!" });
         }
+
+        [Authorize]
+        [HttpDelete]
+        public IActionResult Delete(int id)
+        {
+            var userIdClaim = User.FindFirst("userID")?.Value;
+            if (!int.TryParse(userIdClaim, out int userId))
+                return Unauthorized("Acesso Negado!");
+            var existing = Context.Users.Find(id);
+            if (existing == null) throw new KeyNotFoundException("Mídia não encontrada.");
+            if (existing.Id != userId) throw new UnauthorizedAccessException("Acesso Negado!");
+            Context.Users.Remove(existing);
+            Context.SaveChanges();
+            return NoContent();
+        }
     }
 }
