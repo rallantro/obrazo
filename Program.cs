@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using obrazo.Data;
-using obrazo.Models.Entities;
 using obrazo.Services;
 using obrazo.Services.Interfaces;
 

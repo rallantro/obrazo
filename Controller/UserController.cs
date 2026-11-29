@@ -106,17 +106,15 @@ namespace obrazo.Controller
         }
 
         [Authorize]
-        [HttpDelete("{id:int}")]
-        public async Task<IActionResult> Delete(int id)
+        [HttpDelete]
+        public async Task<IActionResult> Delete()
         {
             var userIdClaim = User.FindFirst("userID")?.Value;
             if (!int.TryParse(userIdClaim, out int userId))
                 return Unauthorized("O ID deve ser um número inteiro.");
-            if(userId != id)
-                return Forbid();
             try
             {
-                await UserService.Delete(id);
+                await UserService.Delete(userId);
             }
             catch (KeyNotFoundException arg)
             {
