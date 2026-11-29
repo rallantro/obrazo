@@ -10,6 +10,8 @@ import Buscar from './pages/Buscar';
 
 function App() {
   const [token, setToken] = useState(localStorage.getItem('token') || null);
+  const [type, setType] = useState(9);
+  
 
   const handleLogin = (novoToken) => {
     setToken(novoToken);
@@ -20,6 +22,10 @@ function App() {
     localStorage.removeItem('token');
     setToken(null);
   };
+
+   async function handleFilterChange(newType) {
+    setType(newType);
+  }
 
 
 
@@ -34,7 +40,7 @@ function App() {
                 <Home onLogin={handleLogin} />
               </div>
             ) : (
-              <Dashboard token={token} onLogout={handleLogout} />
+              <Dashboard token={token} onLogout={handleLogout} handleFilterChange={handleFilterChange} type={type}/>
             )
           }
         />
@@ -46,7 +52,7 @@ function App() {
                 <Register/>
               </div>
             ) : (
-              <Dashboard token={token} onLogout={handleLogout} />
+              <Dashboard token={token} onLogout={handleLogout}  handleFilterChange={handleFilterChange} type={type}/>
             )
           }
         />
@@ -76,7 +82,7 @@ function App() {
             !token ? (
               <Navigate to="/" replace />
             ) : (
-              <Profile token={token} />
+              <Profile onLogout={handleLogout} token={token} handleFilterChange={handleFilterChange} type={type}/>
             )
           }
         />

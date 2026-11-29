@@ -1,4 +1,3 @@
-/* Reset global e Body limpo */
 * {
   margin: 0;
   padding: 0;
@@ -163,6 +162,32 @@ body {
 
 .btn-login:disabled{
   opacity: 0.4;
+}
+
+.delete-button {
+  margin-top: 4px;
+  background: #e53935; 
+  color: #ffffff;      
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.delete-button:hover:not(:disabled) {
+  background: #c62828;
+}
+
+.delete-button:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.delete-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 .register-link {

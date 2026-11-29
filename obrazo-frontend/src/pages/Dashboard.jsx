@@ -7,11 +7,10 @@ import AtualizarObra from '../components/AtualizarObra';
 import '../Dashboard.css';
 import { useEffect, useState } from 'react';
 
-function Dashboard({ token, onLogout }) {
+function Dashboard({ token, onLogout, type, handleFilterChange }) {
   const [search, setSearch] = useState('');
   const [user, setUser] = useState('');
   const [erro, setErro] = useState('');
-  const [type, setType] = useState(9);
   const [medias, setMedias] = useState([]);
   const [obraSelecionada, setObraSelecionada] = useState(null);
 
@@ -46,10 +45,6 @@ function Dashboard({ token, onLogout }) {
       console.error('Erro ao carregar as obras:', error);
     }
   };
-
-  async function handleFilterChange(newType) {
-    setType(newType);
-  }
 
   useEffect(() => {
     pesquisarMedias(search);
