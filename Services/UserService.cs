@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Security.Authentication;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using obrazo.Data;
@@ -36,6 +37,9 @@ namespace obrazo.Services
                 throw new DuplicateNameException(validDuplicate);
             if (string.IsNullOrEmpty(register.Password))
                 throw new ArgumentException("Insira uma senha válida.");
+            string validPass = ValidatePassword(register.Password);
+            if (!string.IsNullOrWhiteSpace(validPass))
+                throw new ArgumentException(validPass);
             string hashedPassword = PasswordService.HashPassword(register.Password);
             var user = new User
             {
@@ -56,12 +60,26 @@ namespace obrazo.Services
                 throw new InvalidCredentialException("Senha incorreta.");
             if (string.IsNullOrWhiteSpace(changePasswordRequest.NewPassword))
                 throw new ArgumentException("Insira uma senha válida.");
+            string validPass = ValidatePassword(changePasswordRequest.NewPassword);
+            if (!string.IsNullOrWhiteSpace(validPass))
+                throw new ArgumentException(validPass);
             if (changePasswordRequest.NewPassword == changePasswordRequest.OldPassword)
                 throw new ArgumentException("A nova senha precisa ser diferente da original!");
             string newHashed = PasswordService.HashPassword(changePasswordRequest.NewPassword);
             existing.PasswordHash = newHashed;
             await Context.SaveChangesAsync();
             return true;
+        }
+
+        private string ValidatePassword(string Password)
+        {
+            if (Password.Length < 6)
+                return "A senha precisa ter mais de 6 dígitos!";
+            if (!Regex.Matches(Password, @".*\d.*").Any())
+            {
+                return "A senha precisa ter ao menos um número!";
+            }
+            return "";
         }
 
         private async Task<string> ValidateDuplicate(RegisterRequest newUser, int? id)

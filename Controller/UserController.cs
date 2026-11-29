@@ -102,7 +102,7 @@ namespace obrazo.Controller
                 );
             }
 
-            return StatusCode(200, new { message = "Senha alterada com sucesso!" });
+            return StatusCode(200, new { detail = "Senha alterada com sucesso!" });
         }
 
         [Authorize]
