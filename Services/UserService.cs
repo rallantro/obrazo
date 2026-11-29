@@ -34,6 +34,8 @@ namespace obrazo.Services
             string validDuplicate = await ValidateDuplicate(register, null);
             if (!string.IsNullOrWhiteSpace(validDuplicate))
                 throw new DuplicateNameException(validDuplicate);
+            if (string.IsNullOrEmpty(register.Password))
+                throw new ArgumentException("Insira uma senha válida.");
             string hashedPassword = PasswordService.HashPassword(register.Password);
             var user = new User
             {
@@ -52,6 +54,8 @@ namespace obrazo.Services
             bool valid = PasswordService.VerifyPassword(changePasswordRequest.OldPassword, existing.PasswordHash);
             if (!valid)
                 throw new InvalidCredentialException("Senha incorreta.");
+            if (string.IsNullOrWhiteSpace(changePasswordRequest.NewPassword))
+                throw new ArgumentException("Insira uma senha válida.");
             if (changePasswordRequest.NewPassword == changePasswordRequest.OldPassword)
                 throw new ArgumentException("A nova senha precisa ser diferente da original!");
             string newHashed = PasswordService.HashPassword(changePasswordRequest.NewPassword);
@@ -64,7 +68,7 @@ namespace obrazo.Services
         {
             if (await Context.Users.AnyAsync(x => x.Name == newUser.Name && x.Id != id))
             {
-                return "Esta mídia já existe.";
+                return "Este nome de usuário já existe.";
             }
             return "";
         }
@@ -72,7 +76,7 @@ namespace obrazo.Services
         public async Task<bool> Delete(int id)
         {
             var existing = await Context.Users.FindAsync(id);
-            if (existing == null) throw new KeyNotFoundException("Mídia não encontrada.");
+            if (existing == null) throw new KeyNotFoundException("Usuário não encontrado.");
             Context.Users.Remove(existing);
             await Context.SaveChangesAsync();
             return true;

@@ -1,9 +1,12 @@
+using System.Data;
+using System.Security.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using obrazo.Data;
 using obrazo.DTO;
 using obrazo.Models.Entities;
 using obrazo.Services;
+using obrazo.Services.Interfaces;
 
 namespace obrazo.Controller
 {
@@ -11,77 +14,124 @@ namespace obrazo.Controller
     [Route("[controller]")]
     public class UserController : ControllerBase
     {
-        private readonly AppDbContext Context;
+        private readonly IUserService UserService;
 
-        public UserController(AppDbContext context)
+        public UserController(IUserService userService)
         {
-            Context = context;
+            UserService = userService;
         }
 
         [Authorize]
         [HttpGet("me")]
-        public IActionResult Get()
+        public async Task<IActionResult> Get()
         {
             var UserIdClaim = User.FindFirst("userID")?.Value;
             if (!int.TryParse(UserIdClaim, out int intID))
-                return BadRequest("O ID deve ser um número inteiro.");
+                return Unauthorized("O ID deve ser um número inteiro.");
 
-            var user = Context.Users.Find(intID);
-            if (user == null)
-                return NotFound();
+            User user;
+            try
+            {
+                user = await UserService.GetById(intID);
+            }
+            catch (KeyNotFoundException argument)
+            {
+                return Problem(
+                    detail: argument.Message,
+                    statusCode: StatusCodes.Status404NotFound
+                );
+            }
             return Ok(user.Name);
         }
 
         [HttpPost]
-        public IActionResult Post([FromBody] RegisterRequest registerRequest)
+        public async Task<IActionResult> Post([FromBody] RegisterRequest registerRequest)
         {
-            if (Context.Users.Any(x => x.Name == registerRequest.Name))
-                return BadRequest("Nome de Usuário em uso.");
-            string hashedPassword = PasswordService.HashPassword(registerRequest.Password);
-            var user = new User
+            User user;
+            try
             {
-                Name = registerRequest.Name,
-                PasswordHash = hashedPassword
-            };
-            Context.Users.Add(user);
-            Context.SaveChanges();
+                user = await UserService.Create(registerRequest);
+            }
+            catch (DuplicateNameException argument)
+            {
+                return Problem(
+                    detail: argument.Message,
+                    statusCode: StatusCodes.Status409Conflict
+                );
+            }
+            catch (ArgumentException argument)
+            {
+                return Problem(
+                    detail: argument.Message,
+                    statusCode: StatusCodes.Status400BadRequest
+                );
+            }
             return StatusCode(201, new { id = user.Id, name = user.Name });
         }
 
         [Authorize]
         [HttpPut]
-        public IActionResult Put([FromBody] ChangePasswordRequest changePasswordRequest)
+        public async Task<IActionResult> Put([FromBody] ChangePasswordRequest changePasswordRequest)
         {
             var UserIdClaim = User.FindFirst("userID")?.Value;
             if (!int.TryParse(UserIdClaim, out int intID))
-                return BadRequest();
-            var user = Context.Users.Find(intID);
-            if (user == null)
-                return NotFound();
+                return Unauthorized("O ID deve ser um número inteiro.");
+            try
+            {
+                await UserService.ChangePassword(intID, changePasswordRequest);
+            }
+            catch (KeyNotFoundException argument)
+            {
+                return Problem(
+                    detail: argument.Message,
+                    statusCode: StatusCodes.Status404NotFound
+                );
+            }
+            catch (InvalidCredentialException argument)
+            {
+                return Problem(
+                    detail: argument.Message,
+                    statusCode: StatusCodes.Status401Unauthorized
+                );
+            }
+            catch (ArgumentException argument)
+            {
+                return Problem(
+                    detail: argument.Message,
+                    statusCode: StatusCodes.Status400BadRequest
+                );
+            }
 
-            bool valid = PasswordService.VerifyPassword(changePasswordRequest.OldPassword, user.PasswordHash);
-            if (!valid)
-                return BadRequest(new { message = "Senha incorreta." });
-            if (changePasswordRequest.NewPassword == changePasswordRequest.OldPassword)
-                return BadRequest(new { message = "A nova senha precisa ser diferente da original!"});
-            string newHashed = PasswordService.HashPassword(changePasswordRequest.NewPassword);
-            user.PasswordHash = newHashed;
-            Context.SaveChanges();
             return StatusCode(200, new { message = "Senha alterada com sucesso!" });
         }
 
         [Authorize]
-        [HttpDelete]
-        public IActionResult Delete(int id)
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> Delete(int id)
         {
             var userIdClaim = User.FindFirst("userID")?.Value;
             if (!int.TryParse(userIdClaim, out int userId))
-                return Unauthorized("Acesso Negado!");
-            var existing = Context.Users.Find(id);
-            if (existing == null) throw new KeyNotFoundException("Mídia não encontrada.");
-            if (existing.Id != userId) throw new UnauthorizedAccessException("Acesso Negado!");
-            Context.Users.Remove(existing);
-            Context.SaveChanges();
+                return Unauthorized("O ID deve ser um número inteiro.");
+            if(userId != id)
+                return Forbid();
+            try
+            {
+                await UserService.Delete(id);
+            }
+            catch (KeyNotFoundException arg)
+            {
+                return Problem(
+                    detail: arg.Message,
+                    statusCode: StatusCodes.Status404NotFound
+                );
+            }
+            catch (UnauthorizedAccessException arg)
+            {
+                return Problem(
+                    detail: arg.Message,
+                    statusCode: StatusCodes.Status403Forbidden
+                );
+            }
             return NoContent();
         }
     }
