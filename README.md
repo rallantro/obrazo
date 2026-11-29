@@ -76,6 +76,8 @@ flowchart TD
         subgraph Services [Serviços]
             Interface[IUserMediaService]
             UserMedia[UserMediaService]
+            InterfaceUser[IUserService]
+            UserService[UserService]
             InterfaceMedia[IMediaService]
             Medias[MediaService]
             Token[TokenService]
@@ -98,11 +100,14 @@ flowchart TD
     MediaUser --> Interface
     Interface -.->|Implementada por| UserMedia
     UserMedia --> Context
+    User --> InterfaceUser
+    InterfaceUser -.-> |Implementada por| UserService
+    UserService --> Context
     Media --> InterfaceMedia
     InterfaceMedia -.->|Implementada por| Medias
     Medias --> Context
 
-    User --> Context
+    
     Auth --> Context
 
     Auth --> Token
