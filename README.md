@@ -55,9 +55,9 @@ O Obrazo oferece recursos para organizar e acompanhar o consumo de obras de entr
 
 O Obrazo utiliza uma arquitetura parcialmente organizada em camadas, buscando separar as responsabilidades entre a interface, o processamento das requisições, as regras de negócio e a persistência dos dados.
 
-O backend foi desenvolvido com ASP.NET Core e utiliza Entity Framework Core para comunicação com o banco de dados SQLite.
+O backend foi desenvolvido com ASP.NET Core e utiliza Entity Framework Core para comunicação com o banco de dados SQLite. Os controllers atuam como camada de entrada da API: recebem as requisições HTTP, validam os DTOs e delegam as regras de negócio aos serviços especializados. Atualmente, o MediaController utiliza IMediaService, o UserController utiliza IUserService e o MediaUserController utiliza IUserMediaService. O AuthController coordena os serviços de autenticação: PasswordService, para hash e verificação de senha, e TokenService, para geração do JWT, além de consultar o AppDbContext para localizar o usuário.
 
-A camada de serviços já é utilizada no gerenciamento das relações entre usuários e mídias, por meio de interfaces e implementações específicas. A expansão desse padrão para os demais controllers está prevista como parte da evolução da arquitetura.
+Os serviços, por sua vez, acessam o AppDbContext para persistência e podem colaborar entre si por meio de injeção de dependência quando um fluxo exige mais de uma responsabilidade. É o caso do login: o AuthController solicita ao PasswordService a verificação da senha e, se as credenciais forem válidas, ao TokenService a geração do token JWT. Essa separação mantém os controllers finos e concentra as regras de negócio na camada de serviços.
 
 ```mermaid
 flowchart TD
@@ -202,7 +202,7 @@ npm run dev
   
   <b>4. Nota sobre a Chave de Assinatura (Demonstração):</b><br>
 
-  A chave secreta (<code>Key.cs</code>) está no código apenas para fins de demonstração e facilidade de execução do projeto. Em um ambiente de produção real, essa chave seria movida para <i>Variáveis de Ambiente</i> ou <i>User Secrets</i> do .NET, garantindo que credenciais não vazem no controle de versão.
+  A chave secreta (<code>Key.cs</code>) está no código apenas para fins de demonstração. Em um ambiente de produção real, essa chave seria movida para <i>Variáveis de Ambiente</i> ou <i>User Secrets</i> do .NET, garantindo que credenciais não vazem no controle de versão.
 
   ```mermaid
   sequenceDiagram
