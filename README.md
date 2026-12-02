@@ -308,9 +308,9 @@ erDiagram
 
 Existem muitas melhorias a serem feitas no projeto. Por isso, deixo aqui os próximos passos para tornar a plataforma e o projeto em si cada vez melhor:
 
-### Próximos Passos:
-#### Prioridades:
-- **Testes Automatizados:** Implementar testes unitários (provavelmente xUnit) para a API.
+### Próximos Passos
+#### Prioridades
+- **Testes Automatizados:** Implementação de testes unitários para a API utilizando xUnit. (Em andamento)
 - **Deploy e CI/CD:** Configurar pipeline de CI/CD (GitHub Actions) para rodar testes e build.
 #### Melhorias de UX:
 - **Upload de Imagens:** Permitir que o usuário faça um upload de pôsteres ou capas das obras. 
