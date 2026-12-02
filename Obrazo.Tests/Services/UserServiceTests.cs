@@ -1,4 +1,5 @@
 ﻿using System.Data;
+using System.Security.Authentication;
 using Microsoft.EntityFrameworkCore;
 using obrazo.DTO;
 using obrazo.Models.Entities;
@@ -86,6 +87,111 @@ public class UserServiceTests
             () => service.Create(register)
         );
     }
+
+    [Fact]
+    public async Task ChangePassword_DeveRetornarException_QuandoIdInvalido()
+    {
+        using var database = new SQLTestDatabase();
+        var newPass = new ChangePasswordRequest()
+        {
+            NewPassword = "Teste1234"
+        };
+        var service = new UserService(database.Context);
+        await Assert.ThrowsAsync<KeyNotFoundException>(
+            () => service.ChangePassword(9, newPass)
+        );
+    }
+
+    [Fact]
+    public async Task ChangePassword_DeveRetornarException_QuandoSenhaIncorreta()
+    {
+        using var database = new SQLTestDatabase();
+        var user = new User()
+        {
+            Name = "Teste",
+            PasswordHash = PasswordService.HashPassword("Senha123")
+        };
+        database.Context.Users.Add(user);
+        await database.Context.SaveChangesAsync();
+        var dataUser = await database.Context.Users.FirstOrDefaultAsync(x => x.Name == user.Name);
+        var newPass = new ChangePasswordRequest()
+        {
+            NewPassword = "Teste1234",
+            OldPassword = "Senha"
+        };
+        var service = new UserService(database.Context);
+        Assert.NotNull(dataUser);
+        string originalHash = dataUser.PasswordHash;
+        await Assert.ThrowsAsync<InvalidCredentialException>(
+            () => service.ChangePassword(dataUser.Id, newPass)
+        );
+        Assert.Equal(originalHash, user.PasswordHash);
+    }
+
+    [Theory]
+    [InlineData("A")]
+    [InlineData("Ab1")]
+    [InlineData("12345")]
+    public async Task ChangePassword_DeveRetornarException_QuandoSenhaInvalida(string senha)
+    {
+        using var database = new SQLTestDatabase();
+
+        var user = new User()
+        {
+            Name = "Teste",
+            PasswordHash = PasswordService.HashPassword("Senha123")
+        };
+
+        database.Context.Users.Add(user);
+        await database.Context.SaveChangesAsync();
+
+        var originalHash = user.PasswordHash;
+
+        var newPass = new ChangePasswordRequest()
+        {
+            NewPassword = senha,
+            OldPassword = "Senha123"
+        };
+
+        var service = new UserService(database.Context);
+
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => service.ChangePassword(user.Id, newPass)
+        );
+
+        Assert.Equal(originalHash, user.PasswordHash);
+    }
+
+    [Fact]
+    public async Task ChangePassword_DeveRetornarTrue_QuandoSenhaValida()
+    {
+        using var database = new SQLTestDatabase();
+
+        var user = new User()
+        {
+            Name = "Teste",
+            PasswordHash = PasswordService.HashPassword("Senha123")
+        };
+
+        database.Context.Users.Add(user);
+        await database.Context.SaveChangesAsync();
+
+        var originalHash = user.PasswordHash;
+
+        var newPass = new ChangePasswordRequest()
+        {
+            NewPassword = "Teste1234",
+            OldPassword = "Senha123"
+        };
+
+        var service = new UserService(database.Context);
+
+        Assert.True(await service.ChangePassword(user.Id, newPass));
+
+        Assert.NotEqual(originalHash, user.PasswordHash);
+        Assert.NotEqual(newPass.NewPassword, user.PasswordHash);
+    }
+
 
     [Fact]
     public async Task Create_DeveRetornarException_QuandoSenhaNula()
