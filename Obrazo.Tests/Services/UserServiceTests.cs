@@ -51,7 +51,7 @@ public class UserServiceTests
     }
 
     [Fact]
-    public async Task Create_DeveRetornarException_QuandoNomeInvalido()
+    public async Task Create_DeveRetornarException_QuandoNomeVazio()
     {
         using var database = new SQLTestDatabase();
         var register = new RegisterRequest()
