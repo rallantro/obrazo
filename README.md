@@ -3,6 +3,7 @@
 ![EF Core](https://img.shields.io/badge/EF%20Core-SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
 ![JWT](https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=JSON%20web%20tokens&logoColor=white)
 ![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![XUnit](https://img.shields.io/badge/xUnit-5C2D91?style=for-the-badge&logo=dotnet&logoColor=white)
 ![Mantido](https://img.shields.io/badge/Mantido-Sim-brightgreen?style=for-the-badge)
 ![Licença](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)
 
@@ -49,6 +50,7 @@ O Obrazo oferece recursos para organizar e acompanhar o consumo de obras de entr
 - Backend: **C# / .NET 10 / ASP.NET Core / Entity Framework Core / SQLite**
 - Frontend: **React**
 - Segurança: **JWT e BCrypt**
+- Testes Unitários: **xUnit**
 
 ---
 ## Arquitetura
@@ -122,7 +124,7 @@ flowchart TD
 1. O usuário interage com a interface desenvolvida em React.
 2. O frontend envia requisições HTTP para a API desenvolvida com ASP.NET Core.
 3. O middleware de autenticação valida os tokens JWT nas requisições que exigem autorização.
-4. Os Controllers processam as requisições, utilizando Services quando aplicável ou acessando o `AppDbContext` diretamente.
+4. Os Controllers processam as requisições, utilizando Services, os quais acessam o `AppDbContext`.
 5. O Entity Framework Core realiza as operações de consulta e persistência no banco de dados SQLite.
 
 A autenticação utiliza JWT, enquanto o BCrypt é empregado no processamento e na verificação de senhas.
@@ -304,13 +306,27 @@ erDiagram
 </details>
 
 ---
+## Testes Unitários
+
+O projeto atualmente conta com **70 testes unitários**, desenvolvidos com o framework **xUnit**, que abrangem as funcionalidades dos quatro principais Services: `MediaService`, `UserService`, `UserMediaService` e `PasswordService`.
+Os testes foram elaborados para verificar tanto os fluxos de execução bem-sucedidos quanto os cenários de erro, incluindo:
+- **Validação de dados:** verificação de campos obrigatórios, valores inválidos, notas fora do intervalo permitido e datas futuras.
+- **Regras de negócio:** prevenção de registros duplicados e validação das operações de criação, atualização e exclusão.
+- **Autorização:** verificação da propriedade dos registros, impedindo que usuários acessem ou modifiquem coleções pertencentes a outras contas.
+- **Tratamento de exceções:** validação das respostas dos Services diante de identificadores inválidos, registros inexistentes e credenciais incorretas.
+- **Segurança de senhas:** verificação da geração de hashes e da validação de senhas durante os processos de autenticação e alteração.
+Para isolar os testes e evitar interferências entre execuções, foi implementada uma estrutura de banco de dados temporário utilizando **SQLite em memória**, com o auxílio do Entity Framework Core. Cada teste utiliza sua própria instância, que é descartada ao final da execução.
+Também são utilizados os recursos `[Fact]` e `[Theory]` do xUnit, permitindo testar diferentes cenários e entradas para uma mesma funcionalidade.
+
+
+---
 ## Roadmap
 
 Existem muitas melhorias a serem feitas no projeto. Por isso, deixo aqui os próximos passos para tornar a plataforma e o projeto em si cada vez melhor:
 
 ### Próximos Passos
 #### Prioridades
-- **Testes Automatizados:** Implementação de testes unitários para a API utilizando xUnit. (Em andamento)
+
 - **Deploy e CI/CD:** Configurar pipeline de CI/CD (GitHub Actions) para rodar testes e build.
 #### Melhorias de UX:
 - **Upload de Imagens:** Permitir que o usuário faça um upload de pôsteres ou capas das obras. 
