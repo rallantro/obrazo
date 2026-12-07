@@ -6,26 +6,39 @@ using obrazo.Models.Entities;
 
 namespace obrazo.Services
 {
-    public class TokenService
+    public interface ITokenService
     {
-        public static object GerarToken(User user)
-        {
-            var key = Encoding.UTF8.GetBytes(Key.keyToken);
-            var tokenConfig = new SecurityTokenDescriptor
-            {
-              Subject = new System.Security.Claims.ClaimsIdentity(new Claim[]
-              {
-                  new Claim("userID", user.Id.ToString())
-              }), 
-              Expires = DateTime.UtcNow.AddHours(1),
-              SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256)
-            };
+        string GenerateToken(User user);
+    }
 
-            var tokenHandler = new JwtSecurityTokenHandler();
-            var token = tokenHandler.CreateToken(tokenConfig);
-            var tokenString = tokenHandler.WriteToken(token);
-            return tokenString;
+    public class TokenService : ITokenService
+    {
+        private readonly byte[] _key;
+
+        public TokenService(IConfiguration configuration)
+        {
+            var jwtKey = configuration["Jwt:Key"]
+                ?? throw new InvalidOperationException("Jwt:Key não configurada.");
+            _key = Encoding.UTF8.GetBytes(jwtKey);
         }
 
+        public string GenerateToken(User user)
+        {
+            var descriptor = new SecurityTokenDescriptor
+            {
+                Subject = new ClaimsIdentity(new[]
+                {
+                    new Claim("userID", user.Id.ToString())
+                }),
+                Expires = DateTime.UtcNow.AddHours(1),
+                SigningCredentials = new SigningCredentials(
+                    new SymmetricSecurityKey(_key),
+                    SecurityAlgorithms.HmacSha256)
+            };
+
+            var handler = new JwtSecurityTokenHandler();
+            var token = handler.CreateToken(descriptor);
+            return handler.WriteToken(token);
+        }
     }
 }

@@ -10,17 +10,19 @@ namespace obrazo.Controller
     [Route("[controller]")]
     public class AuthController : ControllerBase
     {
-        private readonly AppDbContext Context;
+        private readonly AppDbContext _context;
+        private readonly ITokenService _tokenService;
 
-        public AuthController(AppDbContext context)
+        public AuthController(AppDbContext context, ITokenService tokenService)
         {
-            Context = context;
+            _context = context;
+            _tokenService = tokenService;
         }
 
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest request)
         {
-            var user = await Context.Users.FirstOrDefaultAsync(x => x.Name == request.Name);
+            var user = await _context.Users.FirstOrDefaultAsync(x => x.Name == request.Name);
 
             if (user is null || !PasswordService.VerifyPassword(request.Password, user.PasswordHash))
                 return Unauthorized(new { message = "Usuário ou senha inválidos." });
@@ -28,7 +30,7 @@ namespace obrazo.Controller
             return Ok(new
             {
                 message = "Login bem-sucedido!",
-                token = TokenService.GerarToken(user)
+                token = _tokenService.GenerateToken(user)
             });
         }
     }
