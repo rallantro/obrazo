@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using obrazo.Data;
 using obrazo.DTO;
 using obrazo.Services;
@@ -17,20 +18,18 @@ namespace obrazo.Controller
         }
 
         [HttpPost("login")]
-        public IActionResult Login([FromBody] LoginRequest request)
+        public async Task<IActionResult> Login([FromBody] LoginRequest request)
         {
-            var user = Context.Users.FirstOrDefault(x => x.Name == request.Name);
-            if (user == null)
-            {
-                return Unauthorized("Usuário ou senha inválidos.");
-            }
-            bool valid = PasswordService.VerifyPassword(request.Password, user.PasswordHash);
-            if (!valid)
-            {
+            var user = await Context.Users.FirstOrDefaultAsync(x => x.Name == request.Name);
+
+            if (user is null || !PasswordService.VerifyPassword(request.Password, user.PasswordHash))
                 return Unauthorized(new { message = "Usuário ou senha inválidos." });
-            }
-            
-            return Ok( new { userId = user.Id, message = "Login bem-sucedido!", token = TokenService.GerarToken(user)});
+
+            return Ok(new
+            {
+                message = "Login bem-sucedido!",
+                token = TokenService.GerarToken(user)
+            });
         }
     }
 }
