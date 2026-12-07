@@ -65,7 +65,6 @@ function Dashboard({ token, onLogout, type, handleFilterChange }) {
 
         if (responseUser.ok) {
           const userName = await responseUser.text();
-          console.log('Nome recebido:', userName);
           setUser(userName);
         } else if (responseUser.status === 404) {
           setErro('Você não está presente na lista de usuários. Isso é um erro incomum, por favor reporte.');
