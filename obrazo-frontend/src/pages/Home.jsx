@@ -22,8 +22,8 @@ function Home({ onLogin }) {
         localStorage.setItem('token', data.token);
         onLogin(data.token);
       } else {
-        const msg = await response.text();
-        setErro(msg || 'Usuário ou senha inválidos.');
+        const msg = await response.json();
+        setErro(msg.detail || 'Usuário ou senha inválidos.');
       }
     } catch (error) {
       setErro('Erro de conexão com o servidor.');
