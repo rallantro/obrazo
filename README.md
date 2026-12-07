@@ -57,7 +57,7 @@ O Obrazo oferece recursos para organizar e acompanhar o consumo de obras de entr
 
 O Obrazo utiliza uma arquitetura parcialmente organizada em camadas, buscando separar as responsabilidades entre a interface, o processamento das requisições, as regras de negócio e a persistência dos dados.
 
-O backend foi desenvolvido com ASP.NET Core e utiliza Entity Framework Core para comunicação com o banco de dados SQLite. Os controllers atuam como camada de entrada da API: recebem as requisições HTTP, validam os DTOs e delegam as regras de negócio aos serviços especializados. Atualmente, o MediaController utiliza IMediaService, o UserController utiliza IUserService e o MediaUserController utiliza IUserMediaService. O AuthController coordena os serviços de autenticação: PasswordService, para hash e verificação de senha, e TokenService, para geração do JWT, além de consultar o AppDbContext para localizar o usuário.
+O backend foi desenvolvido com ASP.NET Core e utiliza Entity Framework Core para comunicação com o banco de dados SQLite. Os controllers atuam como camada de entrada da API: recebem as requisições HTTP, validam os DTOs e delegam as regras de negócio aos serviços especializados. Atualmente, o MediaController utiliza IMediaService, o UserController utiliza IUserService e o MediaUserController utiliza IUserMediaService. O AuthController coordena a autenticação: consulta o AppDbContext para localizar o usuário, usa o PasswordService para verificar a senha e o ITokenService (implementado pelo TokenService) para gerar o JWT. O TokenService recebe a chave de assinatura por meio do IConfiguration, que lê o valor de `Jwt:Key` (User Secrets em desenvolvimento, variável de ambiente em produção).
 
 Os serviços, por sua vez, acessam o AppDbContext para persistência e podem colaborar entre si por meio de injeção de dependência quando um fluxo exige mais de uma responsabilidade. É o caso do login: o AuthController solicita ao PasswordService a verificação da senha e, se as credenciais forem válidas, ao TokenService a geração do token JWT. Essa separação mantém os controllers finos e concentra as regras de negócio na camada de serviços.
 
@@ -82,6 +82,7 @@ flowchart TD
             UserService[UserService]
             InterfaceMedia[IMediaService]
             Medias[MediaService]
+            InterfaceToken[ITokenService]
             Token[TokenService]
             Password[PasswordService]
         end
@@ -112,7 +113,8 @@ flowchart TD
     
     Auth --> Context
 
-    Auth --> Token
+    Auth --> InterfaceToken
+    InterfaceToken -.->|Implementada por| Token
     Auth --> Password
 
     Context --> EF
@@ -157,7 +159,18 @@ git clone https://github.com/rallantro/obrazo.git
 cd obrazo
 ```
 
-**2. Rodando o Backend (API .NET):**
+**2. Configurando a chave do JWT:**
+
+A chave de assinatura não fica no repositório. Configure-a com User Secrets (dentro da pasta do projeto da API):
+
+```bash
+dotnet user-secrets init
+dotnet user-secrets set "Jwt:Key" "sua-chave-aleatoria-com-no-minimo-32-caracteres"
+```
+
+> Para gerar uma chave aleatória: `openssl rand -base64 48`
+
+**3. Rodando o Backend (API .NET):**
 ```bash
 
 # Restaure as dependências e aplique as migrations do banco
@@ -169,7 +182,7 @@ dotnet run
 ```
 *A API estará rodando em `http://localhost:5062` (ou a porta que estiver no seu `launchSettings.json`).*
 
-**3. Rodando o Frontend (React):**
+**4. Rodando o Frontend (React):**
 Abra um **novo terminal** e execute:
 ```bash
 # Navegue até a pasta do frontend
@@ -200,11 +213,11 @@ npm run dev
   
   <b>3. Login e Geração do Token (JWT):</b><br>
 
-  No login, a API busca o usuário e usa o método <code>BCrypt.Verify()</code> para comparar a senha digitada com o hash salvo. Se as credenciais forem válidas, o <code>TokenService</code> gera um JWT assinado usando o algoritmo HMAC SHA-256, contendo o ID do usuário e um tempo de expiração de 1 hora.
-  
-  <b>4. Nota sobre a Chave de Assinatura (Demonstração):</b><br>
+No login, a API busca o usuário e usa o método <code>BCrypt.Verify()</code> para comparar a senha digitada com o hash salvo. Se as credenciais forem válidas, o <code>ITokenService</code> gera um JWT assinado com HMAC SHA-256, contendo o ID do usuário e expiração de 1 hora.
 
-  A chave secreta (<code>Key.cs</code>) está no código apenas para fins de demonstração. Em um ambiente de produção real, essa chave seria movida para <i>Variáveis de Ambiente</i> ou <i>User Secrets</i> do .NET, garantindo que credenciais não vazem no controle de versão.
+<b>4. Gerenciamento da Chave de Assinatura:</b><br>
+
+A chave secreta do JWT não fica no código-fonte. Ela é lida da configuração (<code>Jwt:Key</code>): em desenvolvimento, via <i>User Secrets</i> do .NET; em produção, via variável de ambiente (<code>Jwt__Key</code>). A aplicação não inicia se a chave não estiver configurada. O mesmo valor é usado para assinar os tokens (<code>TokenService</code>) e validá-los (middleware de autenticação).
 
   ```mermaid
   sequenceDiagram
@@ -334,6 +347,7 @@ Existem muitas melhorias a serem feitas no projeto. Por isso, deixo aqui os pró
 - **Sistema de Favoritos** Permitir ao usuário marcar obras como favoritas.
 - **Lista de Desejos:** A API e o Banco de dados já possuem uma categoria de obras "Desejadas", mas estas não estão separadas das demais avaliações, assim, criar uma seção preparada para a lista de desejos.
 #### Melhorias de Segurança:
+- **Validação de Issuer e Audience:** Definir e validar emissor e audiência nos tokens JWT.
 - **Refresh Token:** Implementar mecanismos de Refresh Token para a renovação segura da sessão JWT.
 - **Rate Limiting:** Adicionar limitação de requisições na API para prevenir abusos.
 
