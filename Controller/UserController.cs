@@ -14,11 +14,11 @@ namespace obrazo.Controller
     [Route("[controller]")]
     public class UserController : ControllerBase
     {
-        private readonly IUserService UserService;
+        private readonly IUserService _userService;
 
         public UserController(IUserService userService)
         {
-            UserService = userService;
+            _userService = userService;
         }
 
         [Authorize]
@@ -32,7 +32,7 @@ namespace obrazo.Controller
             User user;
             try
             {
-                user = await UserService.GetById(intID);
+                user = await _userService.GetById(intID);
             }
             catch (KeyNotFoundException argument)
             {
@@ -50,7 +50,7 @@ namespace obrazo.Controller
             User user;
             try
             {
-                user = await UserService.Create(registerRequest);
+                user = await _userService.Create(registerRequest);
             }
             catch (DuplicateNameException argument)
             {
@@ -78,7 +78,7 @@ namespace obrazo.Controller
                 return Unauthorized("O ID deve ser um número inteiro.");
             try
             {
-                await UserService.ChangePassword(intID, changePasswordRequest);
+                await _userService.ChangePassword(intID, changePasswordRequest);
             }
             catch (KeyNotFoundException argument)
             {
@@ -114,7 +114,7 @@ namespace obrazo.Controller
                 return Unauthorized("O ID deve ser um número inteiro.");
             try
             {
-                await UserService.Delete(userId);
+                await _userService.Delete(userId);
             }
             catch (KeyNotFoundException arg)
             {

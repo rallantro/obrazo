@@ -12,11 +12,11 @@ namespace obrazo.Controller
     [Route("[controller]")]
     public class MediaUserController : ControllerBase
     {
-        private readonly IUserMediaService UserMediaService;
+        private readonly IUserMediaService _userMediaService;
 
         public MediaUserController(IUserMediaService userMediaService)
         {
-            UserMediaService = userMediaService;
+            _userMediaService = userMediaService;
         }
 
         [Authorize]
@@ -29,7 +29,7 @@ namespace obrazo.Controller
             UserMedia? result;
             try
             {
-                result = await UserMediaService.GetById(id, UserId);
+                result = await _userMediaService.GetById(id, UserId);
             }
             catch (KeyNotFoundException argument)
             {
@@ -57,7 +57,7 @@ namespace obrazo.Controller
             List<UserMedia> userMedia;
             try
             {
-                userMedia = await UserMediaService.GetByUser(UserId);
+                userMedia = await _userMediaService.GetByUser(UserId);
             }
             catch (ArgumentException arg)
             {
@@ -80,7 +80,7 @@ namespace obrazo.Controller
             List<UserMedia> userMedia;
             try
             {
-                userMedia = await UserMediaService.Search(UserId, name, type);
+                userMedia = await _userMediaService.Search(UserId, name, type);
             }
             catch (InvalidEnumArgumentException arg)
             {
@@ -113,7 +113,7 @@ namespace obrazo.Controller
             List<UserMedia> userMedia;
             try
             {
-                userMedia = await UserMediaService.GetByType(UserId, type);
+                userMedia = await _userMediaService.GetByType(UserId, type);
             }
             catch (ArgumentException arg)
             {
@@ -140,7 +140,7 @@ namespace obrazo.Controller
             List<UserMedia> userMedia;
             try
             {
-                userMedia = await UserMediaService.GetByStatus(UserId, status);
+                userMedia = await _userMediaService.GetByStatus(UserId, status);
             }
             catch (ArgumentException arg)
             {
@@ -161,7 +161,7 @@ namespace obrazo.Controller
                 return Unauthorized("Token inválido.");
             try
             {
-                await UserMediaService.Create(novoUserMedia, userId);
+                await _userMediaService.Create(novoUserMedia, userId);
             }
             catch (KeyNotFoundException arg)
             {
@@ -197,7 +197,7 @@ namespace obrazo.Controller
                 return Unauthorized();
             try
             {
-                await UserMediaService.Update(id, updated, userId);
+                await _userMediaService.Update(id, updated, userId);
             }
             catch (KeyNotFoundException arg)
             {
@@ -233,7 +233,7 @@ namespace obrazo.Controller
                 return Unauthorized();
             try
             {
-                await UserMediaService.Delete(id, userId);
+                await _userMediaService.Delete(id, userId);
             }
             catch (KeyNotFoundException arg)
             {

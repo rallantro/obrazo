@@ -11,11 +11,11 @@ namespace obrazo.Controller
     [Route("[controller]")]
     public class MediaController : ControllerBase
     {
-        private readonly IMediaService mediaService;
+        private readonly IMediaService _mediaService;
 
-        public MediaController(IMediaService _mediaService)
+        public MediaController(IMediaService mediaService)
         {
-            mediaService = _mediaService;
+            _mediaService = mediaService;
         }
 
 
@@ -26,7 +26,7 @@ namespace obrazo.Controller
             Media result;
             try
             {
-                result = await mediaService.GetById(id);
+                result = await _mediaService.GetById(id);
             }
             catch (KeyNotFoundException argument)
             {
@@ -45,7 +45,7 @@ namespace obrazo.Controller
             List<Media> medias;
             try
             {
-                medias = await mediaService.Search(name, type);
+                medias = await _mediaService.Search(name, type);
             }
             catch (InvalidEnumArgumentException arg)
             {
@@ -70,7 +70,7 @@ namespace obrazo.Controller
         {
             try
             {
-                await mediaService.Create(novaMedia);
+                await _mediaService.Create(novaMedia);
             }
             catch (ArgumentException arg)
             {
