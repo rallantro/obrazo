@@ -2,10 +2,8 @@ using System.Data;
 using System.Security.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using obrazo.Data;
 using obrazo.DTO;
 using obrazo.Models.Entities;
-using obrazo.Services;
 using obrazo.Services.Interfaces;
 
 namespace obrazo.Controller
